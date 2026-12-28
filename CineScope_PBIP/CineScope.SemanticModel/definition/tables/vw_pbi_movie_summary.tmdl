@@ -1,0 +1,200 @@
+table vw_pbi_movie_summary
+	lineageTag: 7eabbccd-aae6-4ceb-964a-61cdcb6cc580
+
+	column movie_id
+		dataType: int64
+		lineageTag: 52d9baab-17b5-42a7-820f-1b63c434ba33
+		summarizeBy: sum
+		sourceColumn: movie_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 880a01c4-0042-41ac-b9ce-4223633189bb
+		summarizeBy: none
+		sourceColumn: title
+
+	column release_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6ffee0c2-df4d-4ec4-ab9c-e2f17f2adcb9
+		summarizeBy: none
+		sourceColumn: release_date
+
+		variation Variation
+			isDefault
+			relationship: 9ac1b9b6-be2a-45d1-94c1-f43e4284a224
+			defaultHierarchy: LocalDateTable_66b48c68-9151-48bc-b02d-1bd76bbcaf84.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column release_year
+		dataType: int64
+		lineageTag: 787dc446-50a3-431e-9d26-941832469b32
+		summarizeBy: sum
+		sourceColumn: release_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_label
+		dataType: string
+		lineageTag: e15acb38-98ea-4e08-b3dc-45902a7107d8
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+	column month_num
+		dataType: int64
+		lineageTag: 69aeb5df-3e3d-4939-8e56-29d9b4f577b7
+		summarizeBy: sum
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: f0aff46e-5e44-4744-8977-0188fbccb7fe
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column primary_language
+		dataType: string
+		lineageTag: 5b70e1a7-af6a-4fc9-918b-cbbbb2d8b9f8
+		summarizeBy: none
+		sourceColumn: primary_language
+
+	column industry
+		dataType: string
+		lineageTag: 7ed35f02-f5f2-47d1-8a61-e4f2a0e8da0a
+		summarizeBy: none
+		sourceColumn: industry
+
+	column genre
+		dataType: string
+		lineageTag: 200863e1-9603-41d1-9011-7c1f80683b3a
+		summarizeBy: none
+		sourceColumn: genre
+
+	column source_id
+		dataType: int64
+		lineageTag: 86efd60f-ab8e-432a-906e-b967f03fd2bf
+		summarizeBy: sum
+		sourceColumn: source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: 6ffd11aa-1246-4776-9ebc-a5ad33f2287b
+		summarizeBy: none
+		sourceColumn: source_name
+
+	column language_scope
+		dataType: string
+		lineageTag: b9416c64-d6a0-451b-9949-c023145f2a3b
+		summarizeBy: none
+		sourceColumn: language_scope
+
+	column opening_day_india_net_cr
+		dataType: double
+		lineageTag: 929e3952-0ff2-4a75-bd59-42ed2436a4e9
+		summarizeBy: sum
+		sourceColumn: opening_day_india_net_cr
+
+	column opening_weekend_india_net_cr
+		dataType: double
+		lineageTag: 6529d965-9dd5-45c8-82ae-55f32197f1b0
+		summarizeBy: sum
+		sourceColumn: opening_weekend_india_net_cr
+
+	column opening_weekend_days
+		dataType: int64
+		lineageTag: 747bc917-9b35-45ff-86b1-7f1878ad41bc
+		summarizeBy: sum
+		sourceColumn: opening_weekend_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column opening_weekend_definition
+		dataType: string
+		lineageTag: 311c1ee8-1664-4192-9fdf-07392b5fe5d0
+		summarizeBy: none
+		sourceColumn: opening_weekend_definition
+
+	column week1_india_net_cr
+		dataType: double
+		lineageTag: deb7473d-87e5-484a-903d-2684021ed2e0
+		summarizeBy: sum
+		sourceColumn: week1_india_net_cr
+
+	column week1_india_gross_cr
+		dataType: double
+		lineageTag: ac796fac-c0bd-4d9d-82e7-984349e8432e
+		summarizeBy: sum
+		sourceColumn: week1_india_gross_cr
+
+	column lifetime_india_net_cr
+		dataType: double
+		lineageTag: 7b08078c-3943-4e88-bcef-2831a90dea66
+		summarizeBy: sum
+		sourceColumn: lifetime_india_net_cr
+
+	column lifetime_india_gross_cr
+		dataType: double
+		lineageTag: bac0a807-1152-48f6-a745-61bbc1b85166
+		summarizeBy: sum
+		sourceColumn: lifetime_india_gross_cr
+
+	column lifetime_overseas_gross_cr
+		dataType: double
+		lineageTag: 42829ad4-14d8-4e35-afdb-6e88c47ed7a5
+		summarizeBy: sum
+		sourceColumn: lifetime_overseas_gross_cr
+
+	column lifetime_worldwide_gross_cr
+		dataType: double
+		lineageTag: 93a7528e-2125-4282-80b7-f3f401b8ac6b
+		summarizeBy: sum
+		sourceColumn: lifetime_worldwide_gross_cr
+
+	column raw_reported_verdict
+		dataType: string
+		lineageTag: b9c70458-cf2e-4afa-9266-1b3fbbfb2ad7
+		summarizeBy: none
+		sourceColumn: raw_reported_verdict
+
+	column standardized_verdict_tier
+		dataType: string
+		lineageTag: b6d42584-fd3b-447e-8a0b-d07e16eb33ec
+		summarizeBy: none
+		sourceColumn: standardized_verdict_tier
+
+	column lifetime_figure_status
+		dataType: string
+		lineageTag: 516e5751-3073-40ea-9b68-2b123c7900a5
+		summarizeBy: none
+		sourceColumn: lifetime_figure_status
+
+	column latest_retrieved_on
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: abe9fdc6-5bb2-4ceb-83a6-99888dcd3804
+		summarizeBy: none
+		sourceColumn: latest_retrieved_on
+
+		variation Variation
+			isDefault
+			relationship: 647f750c-9d04-46d8-a969-68438d41d6b7
+			defaultHierarchy: LocalDateTable_88d20279-b473-4502-9b4f-f28ed99cc355.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition vw_pbi_movie_summary = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "cinescope", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="cinescope", Item="vw_pbi_movie_summary"]}[Data]
+				in
+				    View
+

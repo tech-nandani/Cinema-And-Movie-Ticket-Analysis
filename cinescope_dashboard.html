@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CineScope — Indian Cinema Box Office BI Dashboard</title>
+<style>
+  :root {
+    --bg: #030a1a;
+    --surface: rgba(15, 37, 74, 0.56);
+    --surface-2: rgba(20, 48, 92, 0.62);
+    --border: rgba(79, 156, 249, 0.28);
+    --border-bright: rgba(56, 189, 248, 0.58);
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --accent: #38bdf8;
+    --accent-2: #60a5fa;
+    --indigo: #818cf8;
+    --good: #34d399;
+    --warn: #f59e0b;
+    --bad: #fb7185;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: url('cinescope_glass_bg.png') center / cover fixed no-repeat, #030a1a;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+  .sidebar {
+    width: 248px;
+    background: rgba(6, 18, 38, 0.72);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; bottom: 0; left: 0;
+    z-index: 10;
+    box-shadow: 6px 0 32px rgba(2, 6, 23, 0.45);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .brand-badge {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; color: #fff;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+  }
+  .brand h1 { font-size: 17px; letter-spacing: 0.3px; color: #fff; }
+  .brand p { font-size: 11px; color: var(--muted); }
+  .nav-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1px;
+    color: #6b88ad; padding: 8px 10px 6px;
+  }
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 9px;
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover { background: rgba(56, 189, 248, 0.08); color: var(--text); }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.2), rgba(30, 64, 175, 0.22));
+    border-color: rgba(56, 189, 248, 0.45);
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-num {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: rgba(148, 163, 184, 0.12);
+    font-size: 11px; display: grid; place-items: center;
+    color: var(--accent);
+  }
+  .nav-btn.active .nav-num { background: var(--accent); color: #071426; font-weight: 700; }
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 12px 10px 0;
+    border-top: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); line-height: 1.45;
+  }
+  .main {
+    margin-left: 248px;
+    flex: 1;
+    padding: 20px 24px 36px;
+    max-width: calc(100vw - 248px);
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px 20px;
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .topbar-title h2 { font-size: 20px; color: #fff; }
+  .topbar-title span { font-size: 12px; color: var(--muted); }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 3px; }
+  .filter-group label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); }
+  select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    min-width: 138px;
+    cursor: pointer;
+  }
+  select:focus { outline: none; border-color: var(--accent); }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: linear-gradient(155deg, rgba(24, 58, 110, 0.58), rgba(11, 28, 56, 0.62));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.38), inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .kpi:hover { transform: translateY(-2px); border-color: #7dd3fc; }
+  .kpi::after {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--indigo));
+  }
+  .kpi .k-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .kpi .k-val { font-size: 25px; font-weight: 700; color: #fff; margin: 6px 0 3px; }
+  .kpi .k-sub { font-size: 11px; color: var(--accent); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .grid-1 { margin-bottom: 16px; }
+  .card {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 12px 32px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .card h3 { font-size: 14px; color: #fff; margin-bottom: 3px; }
+  .card .subtitle { font-size: 11.5px; color: var(--muted); margin-bottom: 12px; }
+  .table-wrap { overflow-x: auto; max-height: 430px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; padding: 9px 10px;
+    background: #0b1c36; color: var(--accent);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+  }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td { padding: 8px 10px; border-bottom: 1px solid rgba(30, 61, 104, 0.55); color: var(--text); }
+  tr:hover td { background: rgba(56, 189, 248, 0.06); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 99px;
+    font-size: 11px; font-weight: 600;
+  }
+  .b-block { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .b-hit { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-avg { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-flop { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid rgba(244,63,94,0.35); }
+  .b-un { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+  .bar-list { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: grid; grid-template-columns: 155px 1fr 78px; gap: 10px; align-items: center; font-size: 12px; }
+  .bar-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+  .bar-track { height: 14px; background: #08182e; border-radius: 99px; overflow: hidden; border: 1px solid rgba(30,61,104,0.6); }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+  .bar-val { text-align: right; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .note-box {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 11.5px; color: #cfe6ff;
+    margin-bottom: 14px;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  svg { width: 100%; height: auto; display: block; }
+  .pos { color: #34d399; }
+  .neg { color: #fb7185; }
+  @media (max-width: 1020px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .sidebar { width: 205px; }
+    .main { margin-left: 205px; max-width: calc(100vw - 205px); }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-badge">CS</div>
+    <div>
+      <h1>CineScope</h1>
+      <p>Box Office BI • 2025</p>
+    </div>
+  </div>
+  <div class="nav-label">Dashboard Pages</div>
+  <button class="nav-btn active" data-page="overview"><span class="nav-num">1</span>Industry Overview</button>
+  <button class="nav-btn" data-page="performance"><span class="nav-num">2</span>Movie Performance</button>
+  <button class="nav-btn" data-page="trends"><span class="nav-num">3</span>Collection Trends</button>
+  <button class="nav-btn" data-page="language"><span class="nav-num">4</span>Industry &amp; Language</button>
+  <button class="nav-btn" data-page="budget"><span class="nav-num">5</span>Budget &amp; Insights</button>
+  <button class="nav-btn" data-page="sources"><span class="nav-num">6</span>Source Comparison</button>
+
+  <div class="sidebar-foot">
+    <div><strong>Database:</strong> <code>cinescope</code></div>
+    <div>20 movies • 3 sources • 206 box-office records • 35 daily records</div>
+    <div style="margin-top:6px;color:#6b88ad;">Submitted by Devisri Chirraboina &amp; Nandani Singh</div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">
+      <h2 id="pageTitle">Industry Overview</h2>
+      <span id="pageSub">Single-source summary (All Languages) — avoids duplicate counting across reporting platforms</span>
+    </div>
+    <div class="filters">
+      <div class="filter-group">
+        <label for="fSource">Source</label>
+        <select id="fSource"></select>
+      </div>
+      <div class="filter-group">
+        <label for="fIndustry">Industry</label>
+        <select id="fIndustry"></select>
+      </div>
+      <div class="filter-group">
+        <label for="fQuarter">Quarter</label>
+        <select id="fQuarter"></select>
+      </div>
+      <div class="filter-group" id="movieFilterWrap" style="display:none;">
+        <label for="fMovie">Daily Trend Movie</label>
+        <select id="fMovie"></select>
+      </div>
+      <div class="filter-group" id="alignFilterWrap" style="display:none;">
+        <label for="fAlign">Alignment</label>
+        <select id="fAlign">
+          <option value="same">Same Source Only</option>
+          <option value="all">All Pairs</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="content"></div>
+</main>
+
+<script src="cinescope_data.js"></script>
+<script>
+const D = window.CINESCOPE_DATA;
+const sourceMap = Object.fromEntries(D.sources.map(s => [s.source_id, s.source_name]));
+const movieMap = Object.fromEntries(D.movies.map(m => [m.movie_id, m]));
+
+const fmt = v => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+const fmt0 = v => (v == null || isNaN(v)) ? '—' : Math.round(Number(v)).toLocaleString('en-IN');
+
+function verdictTier(v) {
+  if (!v) return 'Unclassified';
+  if (['All Time Blockbuster','All-Time Blockbuster','Super Blockbuster','Blockbuster'].includes(v)) return 'Blockbuster Tier';
+  if (['Super Hit','Hit','Semi Hit'].includes(v)) return 'Hit Tier';
+  if (['Average','Average / Hit'].includes(v)) return 'Average Tier';
+  if (['Flop','Flop / Underperformer','Disaster'].includes(v)) return 'Underperformer / Flop Tier';
+  return 'Unclassified';
+}
+function tierBadge(t) {
+  const cls = t === 'Blockbuster Tier' ? 'b-block' : t === 'Hit Tier' ? 'b-hit' : t === 'Average Tier' ? 'b-avg' : t === 'Underperformer / Flop Tier' ? 'b-flop' : 'b-un';
+  return `<span class="badge ${cls}">${t}</span>`;
+}
+
+// Build movie summary equivalent to vw_pbi_movie_summary (All Languages only for safe totals)
+function buildSummary(sourceName, industry, quarter) {
+  const map = new Map();
+  D.box_office.forEach(r => {
+    if (r.language_scope !== 'All Languages') return;
+    if (sourceMap[r.source_id] !== sourceName) return;
+    const m = movieMap[r.movie_id];
+    if (!m) return;
+    if (industry !== 'All' && m.industry !== industry) return;
+    if (quarter !== 'All' && m.quarter_label !== quarter) return;
+    if (!map.has(m.movie_id)) {
+      map.set(m.movie_id, {
+        ...m, source_name: sourceName,
+        op_day: null, op_wknd: null, op_wknd_days: null,
+        w1_net: null, life_net: null, life_gross: null, life_os: null, life_ww: null,
+        verdict: null
+      });
+    }
+    const row = map.get(m.movie_id);
+    if (r.metric_type === 'India Net' && r.reporting_period === 'Opening Day') row.op_day = r.amount_inr_crore;
+    if (r.metric_type === 'India Net' && r.reporting_period === 'Opening Weekend') { row.op_wknd = r.amount_inr_crore; row.op_wknd_days = r.period_duration_days; }
+    if (r.metric_type === 'India Net' && r.reporting_period === 'Week 1') row.w1_net = r.amount_inr_crore;
+    if (r.metric_type === 'India Net' && r.reporting_period === 'Lifetime / Cumulative') row.life_net = r.amount_inr_crore;
+    if (r.metric_type === 'India Gross' && r.reporting_period === 'Lifetime / Cumulative') row.life_gross = r.amount_inr_crore;
+    if (r.metric_type === 'Overseas Gross' && r.reporting_period === 'Lifetime / Cumulative') row.life_os = r.amount_inr_crore;
+    if (r.metric_type === 'Worldwide Gross' && r.reporting_period === 'Lifetime / Cumulative') row.life_ww = r.amount_inr_crore;
+    if (r.reporting_period === 'Lifetime / Cumulative' && r.reported_verdict) row.verdict = r.reported_verdict;
+  });
+  return [...map.values()].map(x => ({ ...x, tier: verdictTier(x.verdict) }));
+}
+
+function sumBy(arr, key) { return arr.reduce((a, x) => a + (Number(x[key]) || 0), 0); }
+function avgBy(arr, key) {
+  const vals = arr.map(x => x[key]).filter(v => v != null && !isNaN(v));
+  return vals.length ? vals.reduce((a, b) => a + Number(b), 0) / vals.length : null;
+}
+
+function barListHtml(items, color = 'linear-gradient(90deg, #0284c7, #38bdf8)') {
+  const max = Math.max(...items.map(i => i.val || 0), 1);
+  return `<div class="bar-list">${items.map(i => `
+    <div class="bar-row">
+      <div class="bar-name" title="${i.label}">${i.label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, (i.val / max) * 100)}%;background:${i.color || color};"></div></div>
+      <div class="bar-val">${i.display ?? ('₹' + fmt(i.val))}</div>
+    </div>`).join('')}</div>`;
+}
+
+function svgGroupedBars(labels, s1, s2, n1, n2, c1 = '#38bdf8', c2 = '#818cf8') {
+  const W = 640, H = 250, pL = 52, pR = 16, pT = 18, pB = 46;
+  const maxV = Math.max(...s1, ...s2, 10) * 1.12;
+  const plotW = W - pL - pR, plotH = H - pT - pB;
+  const grpW = plotW / Math.max(labels.length, 1);
+  const bw = Math.min(26, grpW * 0.34);
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = pT + plotH - (i / 4) * plotH;
+    const v = Math.round((maxV * i) / 4);
+    grid += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#1e3d68" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${pL - 6}" y="${y + 4}" text-anchor="end" fill="#93abc9" font-size="10">${v}</text>`;
+  }
+  let bars = '';
+  labels.forEach((lbl, idx) => {
+    const cx = pL + idx * grpW + grpW / 2;
+    const h1 = ((s1[idx] || 0) / maxV) * plotH;
+    const h2 = ((s2[idx] || 0) / maxV) * plotH;
+    bars += `<rect x="${cx - bw - 2}" y="${pT + plotH - h1}" width="${bw}" height="${h1}" rx="3" fill="${c1}"><title>${lbl} (${n1}): ₹${fmt(s1[idx])} Cr</title></rect>`;
+    bars += `<rect x="${cx + 2}" y="${pT + plotH - h2}" width="${bw}" height="${h2}" rx="3" fill="${c2}"><title>${lbl} (${n2}): ₹${fmt(s2[idx])} Cr</title></rect>`;
+    bars += `<text x="${cx}" y="${H - pB + 16}" text-anchor="middle" fill="#cbd5e1" font-size="10">${lbl.length > 13 ? lbl.slice(0,12)+'…' : lbl}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
+    <div class="legend"><span><i class="dot" style="background:${c1}"></i>${n1}</span><span><i class="dot" style="background:${c2}"></i>${n2}</span></div>`;
+}
+
+function svgLineChart(points, valKey, labelKey, color = '#38bdf8', suffix = '') {
+  const W = 620, H = 230, pL = 48, pR = 18, pT = 18, pB = 38;
+  const vals = points.map(p => Number(p[valKey]) || 0);
+  const maxV = Math.max(...vals, 1) * 1.15;
+  const plotW = W - pL - pR, plotH = H - pT - pB;
+  const step = points.length > 1 ? plotW / (points.length - 1) : plotW;
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = pT + plotH - (i / 4) * plotH;
+    const v = Math.round((maxV * i) / 4);
+    grid += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#1e3d68" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${pL - 6}" y="${y + 4}" text-anchor="end" fill="#93abc9" font-size="10">${v}${suffix}</text>`;
+  }
+  const coords = points.map((p, i) => [pL + i * step, pT + plotH - ((Number(p[valKey]) || 0) / maxV) * plotH]);
+  const line = coords.map(c => c.join(',')).join(' ');
+  const area = `${pL},${pT + plotH} ${line} ${coords[coords.length - 1][0]},${pT + plotH}`;
+  const dots = coords.map((c, i) => `
+    <circle cx="${c[0]}" cy="${c[1]}" r="4.5" fill="${color}" stroke="#071426" stroke-width="2">
+      <title>${points[i][labelKey]}: ${fmt(points[i][valKey])}${suffix}</title>
+    </circle>
+    <text x="${c[0]}" y="${c[1] - 9}" text-anchor="middle" fill="#e8f1ff" font-size="10">${fmt(points[i][valKey])}</text>
+    <text x="${c[0]}" y="${H - 14}" text-anchor="middle" fill="#93abc9" font-size="10">${points[i][labelKey]}</text>
+  `).join('');
+  return `<svg viewBox="0 0 ${W} ${H}">
+    ${grid}
+    <polygon points="${area}" fill="${color}" opacity="0.14"></polygon>
+    <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></polyline>
+    ${dots}
+  </svg>`;
+}
+
+// Init filters
+const fSource = document.getElementById('fSource');
+D.sources.forEach(s => { const o = document.createElement('option'); o.value = s.source_name; o.textContent = s.source_name; fSource.appendChild(o); });
+
+const fIndustry = document.getElementById('fIndustry');
+['All', ...new Set(D.movies.map(m => m.industry))].forEach(ind => { const o = document.createElement('option'); o.value = ind; o.textContent = ind; fIndustry.appendChild(o); });
+
+const fQuarter = document.getElementById('fQuarter');
+['All', ...[...new Set(D.movies.map(m => m.quarter_label))].sort()].forEach(q => { const o = document.createElement('option'); o.value = q; o.textContent = q; fQuarter.appendChild(o); });
+
+const fMovie = document.getElementById('fMovie');
+const dailyMovieIds = [...new Set(D.daily.map(d => d.movie_id))];
+dailyMovieIds.forEach(id => { const o = document.createElement('option'); o.value = id; o.textContent = movieMap[id].title; fMovie.appendChild(o); });
+
+const fAlign = document.getElementById('fAlign');
+let currentPage = 'overview';
+
+const pageMeta = {
+  overview: ['Industry Overview', 'Single-source summary (All Languages) — avoids duplicate counting across reporting platforms'],
+  performance: ['Movie Performance', 'Opening day, opening weekend, lifetime collections and reported verdict tiers'],
+  trends: ['Collection Trends', 'Verified 7-day daily collections, day-over-day % changes, show counts & occupancy (Sacnilk)'],
+  language: ['Industry & Language Analysis', 'Bollywood, Tollywood, Kollywood, Sandalwood & Mollywood — domestic vs overseas gross'],
+  budget: ['Budget & Business Insights', 'Reported/estimated budget vs collection multiples (comparison indicator, NOT net profit/ROI)'],
+  sources: ['Source Comparison', 'Side-by-side comparison across Sacnilk, Box Office India & Bollywood Hungama with variance']
+};
+
+function render() {
+  const src = fSource.value;
+  const ind = fIndustry.value;
+  const qtr = fQuarter.value;
+  document.getElementById('pageTitle').textContent = pageMeta[currentPage][0];
+  document.getElementById('pageSub').textContent = pageMeta[currentPage][1];
+  document.getElementById('movieFilterWrap').style.display = currentPage === 'trends' ? 'flex' : 'none';
+  document.getElementById('alignFilterWrap').style.display = currentPage === 'budget' ? 'flex' : 'none';
+  fSource.parentElement.style.display = (currentPage === 'trends' || currentPage === 'sources' || currentPage === 'budget') ? 'none' : 'flex';
+
+  const rows = buildSummary(src, ind, qtr);
+  const el = document.getElementById('content');
+
+  if (currentPage === 'overview') {
+    const indMap = {};
+    rows.forEach(r => { indMap[r.industry] = (indMap[r.industry] || 0) + (r.life_ww || 0); });
+    const indItems = Object.entries(indMap).sort((a,b) => b[1]-a[1]).map(([k,v]) => ({ label: k, val: v, display: '₹' + fmt(v) }));
+
+    const qMap = {};
+    rows.forEach(r => { qMap[r.quarter_label] = (qMap[r.quarter_label] || 0) + (r.life_ww || 0); });
+    const qLabels = ['Q1 2025','Q2 2025','Q3 2025','Q4 2025'].filter(q => qMap[q] != null);
+    const qNet = {}, qWw = {};
+    rows.forEach(r => { qNet[r.quarter_label] = (qNet[r.quarter_label] || 0) + (r.life_net || 0); qWw[r.quarter_label] = (qWw[r.quarter_label] || 0) + (r.life_ww || 0); });
+
+    const top10 = [...rows].filter(r => r.life_ww != null).sort((a,b) => b.life_ww - a.life_ww).slice(0, 10)
+      .map(r => ({ label: r.title, val: r.life_ww, display: '₹' + fmt(r.life_ww) }));
+
+    el.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="k-label">Movies Analysed</div><div class="k-val">${rows.length}</div><div class="k-sub">Source: ${src}</div></div>
+        <div class="kpi"><div class="k-label">Total India Net</div><div class="k-val">₹${fmt(sumBy(rows,'life_net'))} Cr</div><div class="k-sub">Lifetime cumulative</div></div>
+        <div class="kpi"><div class="k-label">Total Worldwide Gross</div><div class="k-val">₹${fmt(sumBy(rows,'life_ww'))} Cr</div><div class="k-sub">All Languages scope</div></div>
+        <div class="kpi"><div class="k-label">Avg Opening Day</div><div class="k-val">₹${fmt(avgBy(rows,'op_day'))} Cr</div><div class="k-sub">India Net (where reported)</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Industry-Wise Worldwide Gross (₹ Cr)</h3><div class="subtitle">Comparing Indian film industries under ${src}</div>${barListHtml(indItems)}</div>
+        <div class="card"><h3>Quarterly Collection Trend (₹ Cr)</h3><div class="subtitle">India Net vs Worldwide Gross by release quarter</div>${svgGroupedBars(qLabels, qLabels.map(q=>qNet[q]||0), qLabels.map(q=>qWw[q]||0), 'India Net', 'Worldwide Gross', '#38bdf8', '#818cf8')}</div>
+      </div>
+      <div class="card grid-1"><h3>Top 10 Movies by Worldwide Gross (₹ Cr)</h3><div class="subtitle">Ranked under ${src}</div>${barListHtml(top10, 'linear-gradient(90deg, #1d4ed8, #38bdf8)')}</div>
+    `;
+  }
+
+  else if (currentPage === 'performance') {
+    const sorted = [...rows].sort((a,b) => (b.life_ww || 0) - (a.life_ww || 0));
+    const tiers = { 'Blockbuster Tier':0, 'Hit Tier':0, 'Average Tier':0, 'Underperformer / Flop Tier':0, 'Unclassified':0 };
+    rows.forEach(r => tiers[r.tier] = (tiers[r.tier] || 0) + 1);
+    const tierColors = { 'Blockbuster Tier':'#10b981', 'Hit Tier':'#38bdf8', 'Average Tier':'#f59e0b', 'Underperformer / Flop Tier':'#f43f5e', 'Unclassified':'#64748b' };
+    const tierItems = Object.entries(tiers).map(([k,v]) => ({ label: k, val: v, display: v + ' movies', color: tierColors[k] }));
+    const openTop = [...rows].filter(r => r.op_wknd != null).sort((a,b) => b.op_wknd - a.op_wknd).slice(0, 8);
+
+    el.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="k-label">Avg Opening Weekend</div><div class="k-val">₹${fmt(avgBy(rows,'op_wknd'))} Cr</div><div class="k-sub">India Net</div></div>
+        <div class="kpi"><div class="k-label">Blockbuster Tier</div><div class="k-val">${tiers['Blockbuster Tier']}</div><div class="k-sub">Reported verdicts</div></div>
+        <div class="kpi"><div class="k-label">Hit Tier</div><div class="k-val">${tiers['Hit Tier']}</div><div class="k-sub">Super Hit / Hit / Semi Hit</div></div>
+        <div class="kpi"><div class="k-label">Underperformer / Flop</div><div class="k-val">${tiers['Underperformer / Flop Tier']}</div><div class="k-sub">Flop / Disaster</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Opening Day vs Opening Weekend (₹ Cr)</h3><div class="subtitle">Top movies with reported opening stretch (${src})</div>${svgGroupedBars(openTop.map(x=>x.title), openTop.map(x=>x.op_day||0), openTop.map(x=>x.op_wknd||0), 'Opening Day', 'Opening Weekend', '#22d3ee', '#3b82f6')}</div>
+        <div class="card"><h3>Verdict Tier Distribution</h3><div class="subtitle">Standardized from source-reported commercial verdicts</div>${barListHtml(tierItems)}</div>
+      </div>
+      <div class="card">
+        <h3>Movie-Wise Performance Ranking (${src})</h3>
+        <div class="subtitle">Missing figures are intentionally shown as — (NULL in MySQL, never fabricated)</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Movie</th><th>Industry</th><th>Language</th><th class="num">Op. Day</th><th class="num">Op. Wknd</th><th class="num">India Net</th><th class="num">WW Gross</th><th>Verdict Tier</th></tr></thead>
+          <tbody>${sorted.map((r,i)=>`<tr>
+            <td>${i+1}</td><td><strong>${r.title}</strong></td><td>${r.industry}</td><td>${r.primary_language}</td>
+            <td class="num">${fmt(r.op_day)}</td><td class="num">${fmt(r.op_wknd)}</td>
+            <td class="num">${fmt(r.life_net)}</td><td class="num"><strong>${fmt(r.life_ww)}</strong></td>
+            <td>${tierBadge(r.tier)}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  else if (currentPage === 'trends') {
+    const mid = Number(fMovie.value);
+    const pts = D.daily.filter(d => d.movie_id === mid).sort((a,b) => a.day_number - b.day_number)
+      .map((d, i, arr) => {
+        const prev = i > 0 ? arr[i-1].india_net_inr_cr : null;
+        const chg = (prev != null && prev > 0) ? ((d.india_net_inr_cr - prev) / prev) * 100 : null;
+        const cum = arr.slice(0, i+1).reduce((a,x) => a + (x.india_net_inr_cr || 0), 0);
+        return { ...d, dayLbl: 'Day ' + d.day_number, prev, chg, cum };
+      });
+    const m = movieMap[mid];
+    el.innerHTML = `
+      <div class="note-box">Daily collection, show-count &amp; occupancy data is restricted to the <strong>5 movies</strong> with verified 7-day Sacnilk tracking (Dhurandhar, Chhaava, Coolie, Kantara: A Legend Chapter-1, L2: Empuraan).</div>
+      <div class="kpis">
+        <div class="kpi"><div class="k-label">Selected Movie</div><div class="k-val" style="font-size:19px;">${m.title}</div><div class="k-sub">${m.industry} • ${m.primary_language}</div></div>
+        <div class="kpi"><div class="k-label">7-Day India Net</div><div class="k-val">₹${fmt(sumBy(pts,'india_net_inr_cr'))} Cr</div><div class="k-sub">Week 1 total</div></div>
+        <div class="kpi"><div class="k-label">Avg Daily Shows</div><div class="k-val">${fmt0(avgBy(pts,'show_count'))}</div><div class="k-sub">Reported screens/shows</div></div>
+        <div class="kpi"><div class="k-label">Avg Occupancy</div><div class="k-val">${fmt(avgBy(pts,'overall_occupancy_pct'))}%</div><div class="k-sub">Overall Day 1–7</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Daily India Net Collection (₹ Cr)</h3><div class="subtitle">Day-by-day theatrical trajectory</div>${svgLineChart(pts, 'india_net_inr_cr', 'dayLbl', '#38bdf8', '')}</div>
+        <div class="card"><h3>Overall Theatre Occupancy (%)</h3><div class="subtitle">Macro-level demand indicator</div>${svgLineChart(pts, 'overall_occupancy_pct', 'dayLbl', '#818cf8', '%')}</div>
+      </div>
+      <div class="card">
+        <h3>Daily Breakdown Table — ${m.title}</h3>
+        <div class="subtitle">Includes day-over-day % change and cumulative Week 1 India Net</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Day</th><th>Date</th><th>Weekday</th><th class="num">India Net (Cr)</th><th class="num">India Gross (Cr)</th><th class="num">DoD %</th><th class="num">Cum. Net (Cr)</th><th class="num">Shows</th><th class="num">Occupancy %</th></tr></thead>
+          <tbody>${pts.map(p=>`<tr>
+            <td><strong>${p.dayLbl}</strong></td><td>${p.collection_date}</td><td>${p.day_of_week}${p.is_weekend?' ★':''}</td>
+            <td class="num">${fmt(p.india_net_inr_cr)}</td><td class="num">${fmt(p.india_gross_inr_cr)}</td>
+            <td class="num ${p.chg==null?'':p.chg>=0?'pos':'neg'}">${p.chg==null?'—':(p.chg>0?'+':'')+fmt(p.chg)+'%'}</td>
+            <td class="num"><strong>${fmt(p.cum)}</strong></td><td class="num">${fmt0(p.show_count)}</td><td class="num">${fmt(p.overall_occupancy_pct)}%</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  else if (currentPage === 'language') {
+    const langMap = {};
+    rows.forEach(r => {
+      if (!langMap[r.primary_language]) langMap[r.primary_language] = { count:0, net:0, gross:0, os:0, ww:0 };
+      langMap[r.primary_language].count++;
+      langMap[r.primary_language].net += r.life_net || 0;
+      langMap[r.primary_language].gross += r.life_gross || 0;
+      langMap[r.primary_language].os += r.life_os || 0;
+      langMap[r.primary_language].ww += r.life_ww || 0;
+    });
+    const langs = Object.entries(langMap).sort((a,b) => b[1].ww - a[1].ww);
+    const indMap = {};
+    rows.forEach(r => {
+      if (!indMap[r.industry]) indMap[r.industry] = { count:0, gross:0, os:0, ww:0 };
+      indMap[r.industry].count++;
+      indMap[r.industry].gross += r.life_gross || 0;
+      indMap[r.industry].os += r.life_os || 0;
+      indMap[r.industry].ww += r.life_ww || 0;
+    });
+    const inds = Object.entries(indMap).sort((a,b) => b[1].ww - a[1].ww);
+
+    el.innerHTML = `
+      <div class="grid-2">
+        <div class="card"><h3>India Gross vs Overseas Gross by Industry</h3><div class="subtitle">Regional film industry market split (${src})</div>${svgGroupedBars(inds.map(x=>x[0]), inds.map(x=>x[1].gross), inds.map(x=>x[1].os), 'India Gross', 'Overseas Gross', '#38bdf8', '#f59e0b')}</div>
+        <div class="card"><h3>Primary Language-Wise Worldwide Gross (₹ Cr)</h3><div class="subtitle">All Languages scope under ${src}</div>${barListHtml(langs.map(([k,v])=>({label:k, val:v.ww, display:'₹'+fmt(v.ww)})), 'linear-gradient(90deg, #4f46e5, #38bdf8)')}</div>
+      </div>
+      <div class="card">
+        <h3>Language &amp; Industry Summary Table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Primary Language</th><th class="num">Movies</th><th class="num">India Net (Cr)</th><th class="num">India Gross (Cr)</th><th class="num">Overseas Gross (Cr)</th><th class="num">Worldwide Gross (Cr)</th></tr></thead>
+          <tbody>${langs.map(([k,v])=>`<tr><td><strong>${k}</strong></td><td class="num">${v.count}</td><td class="num">${fmt(v.net)}</td><td class="num">${fmt(v.gross)}</td><td class="num">${fmt(v.os)}</td><td class="num"><strong>${fmt(v.ww)}</strong></td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  else if (currentPage === 'budget') {
+    const onlySame = fAlign.value === 'same';
+    const pairs = [];
+    D.budgets.forEach(b => {
+      if (b.budget_inr_crore == null) return;
+      const m = movieMap[b.movie_id];
+      if (!m) return;
+      if (ind !== 'All' && m.industry !== ind) return;
+      if (qtr !== 'All' && m.quarter_label !== qtr) return;
+      D.sources.forEach(cs => {
+        if (onlySame && cs.source_id !== b.source_id) return;
+        const ww = D.box_office.find(r => r.movie_id === m.movie_id && r.source_id === cs.source_id && r.metric_type === 'Worldwide Gross' && r.reporting_period === 'Lifetime / Cumulative' && r.language_scope === 'All Languages');
+        const net = D.box_office.find(r => r.movie_id === m.movie_id && r.source_id === cs.source_id && r.metric_type === 'India Net' && r.reporting_period === 'Lifetime / Cumulative' && r.language_scope === 'All Languages');
+        if (!ww && !net) return;
+        const mult = ww ? ww.amount_inr_crore / b.budget_inr_crore : null;
+        pairs.push({
+          title: m.title, industry: m.industry,
+          bSrc: sourceMap[b.source_id], cSrc: cs.source_name,
+          budget: b.budget_inr_crore,
+          net: net ? net.amount_inr_crore : null,
+          ww: ww ? ww.amount_inr_crore : null,
+          mult, verdict: (ww || net)?.reported_verdict || '—',
+          same: cs.source_id === b.source_id
+        });
+      });
+    });
+    const topPairs = [...pairs].filter(p => p.mult != null).sort((a,b) => b.mult - a.mult).slice(0, 10);
+    const chartPairs = [...pairs].filter(p => p.ww != null).sort((a,b) => b.ww - a.ww).slice(0, 8);
+
+    el.innerHTML = `
+      <div class="note-box"><strong>Important Disclaimer (Synopsis Section 8 &amp; 13):</strong> Collection-to-budget ratios are theatrical comparison indicators only — they do <strong>not</strong> represent net profit or actual ROI.</div>
+      <div class="kpis">
+        <div class="kpi"><div class="k-label">Comparable Pairs</div><div class="k-val">${pairs.length}</div><div class="k-sub">${onlySame ? 'Same-source matched' : 'All pairs'}</div></div>
+        <div class="kpi"><div class="k-label">Avg Budget</div><div class="k-val">₹${fmt(avgBy(pairs,'budget'))} Cr</div><div class="k-sub">Estimated/reported</div></div>
+        <div class="kpi"><div class="k-label">Avg WW / Budget</div><div class="k-val">${fmt(avgBy(pairs,'mult'))}x</div><div class="k-sub">Gross multiple</div></div>
+        <div class="kpi"><div class="k-label">Highest Multiple</div><div class="k-val">${topPairs.length ? fmt(topPairs[0].mult)+'x' : '—'}</div><div class="k-sub">${topPairs.length ? topPairs[0].title : ''}</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Budget vs Worldwide Gross (₹ Cr)</h3><div class="subtitle">Top movies with reported/estimated budgets</div>${svgGroupedBars(chartPairs.map(p=>p.title), chartPairs.map(p=>p.budget), chartPairs.map(p=>p.ww), 'Budget (Cr)', 'WW Gross (Cr)', '#f59e0b', '#10b981')}</div>
+        <div class="card"><h3>Top WW Gross-to-Budget Multiples (x)</h3><div class="subtitle">Higher multiple = stronger box-office recovery vs reported budget</div>${barListHtml(topPairs.map(p=>({label:`${p.title} (${p.bSrc.split(' ')[0]})`, val:p.mult, display:fmt(p.mult)+'x'})), 'linear-gradient(90deg, #059669, #34d399)')}</div>
+      </div>
+      <div class="card">
+        <h3>Budget vs Collection Detail Table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Movie</th><th>Budget Source</th><th>Collection Source</th><th class="num">Budget (Cr)</th><th class="num">India Net (Cr)</th><th class="num">WW Gross (Cr)</th><th class="num">WW / Budget</th><th>Verdict</th></tr></thead>
+          <tbody>${pairs.sort((a,b)=>(b.mult||0)-(a.mult||0)).map(p=>`<tr>
+            <td><strong>${p.title}</strong></td><td>${p.bSrc}</td><td>${p.cSrc}</td>
+            <td class="num">${fmt(p.budget)}</td><td class="num">${fmt(p.net)}</td><td class="num">${fmt(p.ww)}</td>
+            <td class="num"><strong>${p.mult!=null?fmt(p.mult)+'x':'—'}</strong></td><td>${p.verdict}</td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  else if (currentPage === 'sources') {
+    const keyMap = new Map();
+    D.box_office.forEach(r => {
+      if (r.language_scope !== 'All Languages') return;
+      const m = movieMap[r.movie_id];
+      if (!m) return;
+      if (ind !== 'All' && m.industry !== ind) return;
+      if (qtr !== 'All' && m.quarter_label !== qtr) return;
+      const k = `${r.movie_id}|${r.metric_type}|${r.reporting_period}`;
+      if (!keyMap.has(k)) keyMap.set(k, { title: m.title, industry: m.industry, metric: r.metric_type, period: r.reporting_period, s1:null, s2:null, s3:null });
+      const row = keyMap.get(k);
+      if (r.source_id === 1) row.s1 = r.amount_inr_crore;
+      if (r.source_id === 2) row.s2 = r.amount_inr_crore;
+      if (r.source_id === 3) row.s3 = r.amount_inr_crore;
+    });
+    const comp = [...keyMap.values()].map(r => {
+      const vals = [r.s1, r.s2, r.s3].filter(v => v != null);
+      const spread = vals.length >= 2 ? Math.max(...vals) - Math.min(...vals) : null;
+      const pct = vals.length >= 2 && Math.min(...vals) > 0 ? (spread / Math.min(...vals)) * 100 : null;
+      return { ...r, count: vals.length, spread, pct };
+    }).filter(r => r.count >= 2).sort((a,b) => (b.pct||0) - (a.pct||0));
+
+    const wwComp = comp.filter(r => r.metric === 'Worldwide Gross' && r.period === 'Lifetime / Cumulative').slice(0, 8);
+    el.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="k-label">Multi-Source Records</div><div class="k-val">${comp.length}</div><div class="k-sub">2 or 3 active sources</div></div>
+        <div class="kpi"><div class="k-label">Avg Variance %</div><div class="k-val">${fmt(avgBy(comp,'pct'))}%</div><div class="k-sub">Across reporting platforms</div></div>
+        <div class="kpi"><div class="k-label">Max Spread</div><div class="k-val">₹${fmt(Math.max(...comp.map(c=>c.spread||0),0))} Cr</div><div class="k-sub">Largest figure gap</div></div>
+        <div class="kpi"><div class="k-label">Sources Tracked</div><div class="k-val">3</div><div class="k-sub">Sacnilk • BOI • BH</div></div>
+      </div>
+      <div class="card grid-1">
+        <h3>Lifetime Worldwide Gross: Sacnilk vs Box Office India (₹ Cr)</h3>
+        <div class="subtitle">Highlights methodology differences between tracker estimates and trade-adjusted figures</div>
+        ${svgGroupedBars(wwComp.map(x=>x.title), wwComp.map(x=>x.s1||0), wwComp.map(x=>x.s2||0), 'Sacnilk', 'Box Office India', '#38bdf8', '#f59e0b')}
+      </div>
+      <div class="card">
+        <h3>Source-Wise Comparison &amp; Variance Table</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Movie</th><th>Metric</th><th>Period</th><th class="num">Sacnilk</th><th class="num">BOI</th><th class="num">BH</th><th class="num">Spread (Cr)</th><th class="num">Variance %</th></tr></thead>
+          <tbody>${comp.map(r=>`<tr>
+            <td><strong>${r.title}</strong></td><td>${r.metric}</td><td>${r.period}</td>
+            <td class="num">${fmt(r.s1)}</td><td class="num">${fmt(r.s2)}</td><td class="num">${fmt(r.s3)}</td>
+            <td class="num">${fmt(r.spread)}</td><td class="num"><strong>${r.pct!=null?fmt(r.pct)+'%':'—'}</strong></td></tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPage = btn.dataset.page;
+    render();
+  });
+});
+[fSource, fIndustry, fQuarter, fMovie, fAlign].forEach(el => el.addEventListener('change', render));
+render();
+</script>
+</body>
+</html>

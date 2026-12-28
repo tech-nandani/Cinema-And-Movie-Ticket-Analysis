@@ -1,0 +1,156 @@
+table vw_pbi_budget_vs_collection
+	lineageTag: 20771ab1-497b-46f7-ad19-d09048a87130
+
+	column movie_id
+		dataType: int64
+		lineageTag: 4bd75a78-225e-4ee5-9961-15ba003523a2
+		summarizeBy: sum
+		sourceColumn: movie_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 9ff3cd8d-d006-4f3d-b5d3-b231e9388016
+		summarizeBy: none
+		sourceColumn: title
+
+	column industry
+		dataType: string
+		lineageTag: 4962f302-4eae-4feb-98e6-38a700937ae2
+		summarizeBy: none
+		sourceColumn: industry
+
+	column primary_language
+		dataType: string
+		lineageTag: d6a55581-c205-49c8-84e8-80eff80370b9
+		summarizeBy: none
+		sourceColumn: primary_language
+
+	column release_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 76cecaf7-4b8a-429f-93eb-3eb757fe0659
+		summarizeBy: none
+		sourceColumn: release_date
+
+		variation Variation
+			isDefault
+			relationship: e7b87148-53e4-46ec-bfde-656811f1b03b
+			defaultHierarchy: LocalDateTable_e9552a29-75d5-4984-8359-f0d8b47e8da9.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column budget_source_id
+		dataType: int64
+		lineageTag: af632e1e-787d-44e6-afbd-fa78ab128c74
+		summarizeBy: sum
+		sourceColumn: budget_source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_source_name
+		dataType: string
+		lineageTag: 76de589f-ba13-433b-9026-84ff3dc4ae80
+		summarizeBy: none
+		sourceColumn: budget_source_name
+
+	column budget_inr_crore
+		dataType: double
+		lineageTag: 1fe4ec08-b935-4d1c-84cd-ceb561b2ad7d
+		summarizeBy: sum
+		sourceColumn: budget_inr_crore
+
+	column budget_status
+		dataType: string
+		lineageTag: 4a49a0fd-23c6-4619-b2df-3e5fbe3781f1
+		summarizeBy: none
+		sourceColumn: budget_status
+
+	column budget_source_url
+		dataType: string
+		lineageTag: b72d8ec5-eda6-41c6-92e0-70ae74605dc2
+		summarizeBy: none
+		sourceColumn: budget_source_url
+
+	column budget_retrieved_on
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 668d4b28-3c82-49df-afbf-9f14fea8d817
+		summarizeBy: none
+		sourceColumn: budget_retrieved_on
+
+		variation Variation
+			isDefault
+			relationship: 2251141d-bbef-443c-933d-afeaba742564
+			defaultHierarchy: LocalDateTable_905881f3-d628-48b1-8f06-a276e7fd0c68.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column analyst_budget_tier
+		dataType: string
+		lineageTag: 662a04eb-6f42-470c-8974-3169904105c5
+		summarizeBy: none
+		sourceColumn: analyst_budget_tier
+
+	column collection_source_id
+		dataType: int64
+		lineageTag: 6c963375-06c8-41b7-8703-80e1bf838c2d
+		summarizeBy: sum
+		sourceColumn: collection_source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column collection_source_name
+		dataType: string
+		lineageTag: ff17fc7f-3e73-45f7-b398-530ca9ee95ef
+		summarizeBy: none
+		sourceColumn: collection_source_name
+
+	column source_alignment_flag
+		dataType: string
+		lineageTag: b3301472-2942-477f-b763-133532d19086
+		summarizeBy: none
+		sourceColumn: source_alignment_flag
+
+	column lifetime_india_net_cr
+		dataType: double
+		lineageTag: c4679629-fad2-40fd-8978-af4d85654ef1
+		summarizeBy: sum
+		sourceColumn: lifetime_india_net_cr
+
+	column lifetime_ww_gross_cr
+		dataType: double
+		lineageTag: 02f3d6e9-178a-494a-ba85-aa356e0c2316
+		summarizeBy: sum
+		sourceColumn: lifetime_ww_gross_cr
+
+	column india_net_to_budget_multiple_x
+		dataType: double
+		lineageTag: a4a26aba-4026-41cc-ae54-a4b7f45f87b5
+		summarizeBy: sum
+		sourceColumn: india_net_to_budget_multiple_x
+
+	column ww_gross_to_budget_multiple_x
+		dataType: double
+		lineageTag: 9c612447-82c7-4e99-bbe4-42350b07bcf6
+		summarizeBy: sum
+		sourceColumn: ww_gross_to_budget_multiple_x
+
+	column reported_verdict
+		dataType: string
+		lineageTag: 0f1ed7ac-2679-474d-af89-17132386bdd5
+		summarizeBy: none
+		sourceColumn: reported_verdict
+
+	partition vw_pbi_budget_vs_collection = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "cinescope", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="cinescope", Item="vw_pbi_budget_vs_collection"]}[Data]
+				in
+				    View
+
+	annotation PBI_ResultType = Table
+

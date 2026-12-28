@@ -1,0 +1,35 @@
+relationship 9ac1b9b6-be2a-45d1-94c1-f43e4284a224
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_movie_summary.release_date
+	toColumn: LocalDateTable_66b48c68-9151-48bc-b02d-1bd76bbcaf84.Date
+
+relationship 647f750c-9d04-46d8-a969-68438d41d6b7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_movie_summary.latest_retrieved_on
+	toColumn: LocalDateTable_88d20279-b473-4502-9b4f-f28ed99cc355.Date
+
+relationship 891248c4-4f5b-4a1b-9419-9a1e11b3f039
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_daily_trends.collection_date
+	toColumn: LocalDateTable_71d18031-5093-4843-9c5c-ebad123b92f1.Date
+
+relationship 9bb715fb-4275-432b-b48b-bf42bac19495
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_daily_trends.retrieved_on
+	toColumn: LocalDateTable_c1f389fe-ac51-435c-8cdd-8de8b3f29f30.Date
+
+relationship e7b87148-53e4-46ec-bfde-656811f1b03b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_budget_vs_collection.release_date
+	toColumn: LocalDateTable_e9552a29-75d5-4984-8359-f0d8b47e8da9.Date
+
+relationship 2251141d-bbef-443c-933d-afeaba742564
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_budget_vs_collection.budget_retrieved_on
+	toColumn: LocalDateTable_905881f3-d628-48b1-8f06-a276e7fd0c68.Date
+
+relationship 60191828-789b-4ac6-b394-465eb3576cc6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: vw_pbi_source_comparison.latest_retrieved_on
+	toColumn: LocalDateTable_9845a60f-75ae-464e-a628-9736f248a21a.Date
+

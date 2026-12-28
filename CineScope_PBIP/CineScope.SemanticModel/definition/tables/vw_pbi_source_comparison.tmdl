@@ -1,0 +1,144 @@
+table vw_pbi_source_comparison
+	lineageTag: 49911443-d913-42d9-8b39-ebe174a15cf1
+
+	column movie_id
+		dataType: int64
+		lineageTag: 12d96674-a863-4396-a056-2310e3fc2b08
+		summarizeBy: sum
+		sourceColumn: movie_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 0f2a4476-f0c8-4028-941e-a3105d4b3af7
+		summarizeBy: none
+		sourceColumn: title
+
+	column industry
+		dataType: string
+		lineageTag: a6cab614-a828-470b-b55d-0dbe7c388ecc
+		summarizeBy: none
+		sourceColumn: industry
+
+	column primary_language
+		dataType: string
+		lineageTag: cfeb68e1-2d64-4846-9f19-4e9c0220a359
+		summarizeBy: none
+		sourceColumn: primary_language
+
+	column metric_type
+		dataType: string
+		lineageTag: 57ec8687-0818-4d9a-890f-ae24f9cd9f9c
+		summarizeBy: none
+		sourceColumn: metric_type
+
+	column reporting_period
+		dataType: string
+		lineageTag: d598c3dc-b052-478d-90f4-28e429fe6393
+		summarizeBy: none
+		sourceColumn: reporting_period
+
+	column language_scope
+		dataType: string
+		lineageTag: c917f782-3737-4797-9931-5dec619d9038
+		summarizeBy: none
+		sourceColumn: language_scope
+
+	column sacnilk_cr
+		dataType: double
+		lineageTag: e52c55fc-004f-4f78-8414-ff607f814788
+		summarizeBy: sum
+		sourceColumn: sacnilk_cr
+
+	column sacnilk_status
+		dataType: string
+		lineageTag: 0c98b336-705d-4cff-a0fd-ef23bf820f4c
+		summarizeBy: none
+		sourceColumn: sacnilk_status
+
+	column sacnilk_verdict
+		dataType: string
+		lineageTag: d27e928f-363c-4332-83ed-0cff23c73187
+		summarizeBy: none
+		sourceColumn: sacnilk_verdict
+
+	column boi_cr
+		dataType: double
+		lineageTag: ca393e5e-861f-4161-b084-27a2b12e8145
+		summarizeBy: sum
+		sourceColumn: boi_cr
+
+	column boi_status
+		dataType: string
+		lineageTag: 9b66cbd8-1a20-4c07-b5df-b3f7034b7083
+		summarizeBy: none
+		sourceColumn: boi_status
+
+	column boi_verdict
+		dataType: string
+		lineageTag: 21bff3c6-51c2-4855-b0ef-f2e74efbf639
+		summarizeBy: none
+		sourceColumn: boi_verdict
+
+	column bollywood_hungama_cr
+		dataType: double
+		lineageTag: dcc1a85c-405d-4d9e-a3ba-05a209b9b9c8
+		summarizeBy: sum
+		sourceColumn: bollywood_hungama_cr
+
+	column bh_status
+		dataType: string
+		lineageTag: e82cc192-f56b-4772-99a7-a55a51af61bd
+		summarizeBy: none
+		sourceColumn: bh_status
+
+	column bh_verdict
+		dataType: string
+		lineageTag: 4d20a638-30a3-4a00-8761-2fe7106f2563
+		summarizeBy: none
+		sourceColumn: bh_verdict
+
+	column active_source_count
+		dataType: int64
+		lineageTag: cc550091-29bd-4913-979e-b0ddce196ae1
+		summarizeBy: sum
+		sourceColumn: active_source_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column variance_spread_cr
+		dataType: double
+		lineageTag: c97485f3-a698-438b-abf1-bbf5c3f38369
+		summarizeBy: sum
+		sourceColumn: variance_spread_cr
+
+	column variance_pct
+		dataType: double
+		lineageTag: ea87aa35-ebb9-4dcb-bb1e-8b172f56277d
+		summarizeBy: sum
+		sourceColumn: variance_pct
+
+	column latest_retrieved_on
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c185aaa1-2bba-4f00-85e2-8873755a8e9e
+		summarizeBy: none
+		sourceColumn: latest_retrieved_on
+
+		variation Variation
+			isDefault
+			relationship: 60191828-789b-4ac6-b394-465eb3576cc6
+			defaultHierarchy: LocalDateTable_9845a60f-75ae-464e-a628-9736f248a21a.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition vw_pbi_source_comparison = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "cinescope", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="cinescope", Item="vw_pbi_source_comparison"]}[Data]
+				in
+				    View
+

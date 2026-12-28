@@ -1,0 +1,23 @@
+# Power BI local user settings & data cache (each teammate refreshes locally)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/editorSettings.json
+
+# Optional local exports / archives
+*.pbix
+*.zip
+*.log
+
+# Never commit credentials or environment files
+.env
+.env.*
+*.pem
+*.key
+*password*
+*secret*
+
+# OS / Editor junk
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/

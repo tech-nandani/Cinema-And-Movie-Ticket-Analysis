@@ -1,0 +1,28 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["vw_pbi_movie_summary","vw_pbi_daily_trends","vw_pbi_budget_vs_collection","vw_pbi_source_comparison","_Measures"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table vw_pbi_movie_summary
+ref table vw_pbi_daily_trends
+ref table vw_pbi_budget_vs_collection
+ref table vw_pbi_source_comparison
+ref table _Measures
+ref table DateTableTemplate_8466d6dd-9327-46a2-9758-5b31b0a8e056
+ref table LocalDateTable_66b48c68-9151-48bc-b02d-1bd76bbcaf84
+ref table LocalDateTable_88d20279-b473-4502-9b4f-f28ed99cc355
+ref table LocalDateTable_71d18031-5093-4843-9c5c-ebad123b92f1
+ref table LocalDateTable_c1f389fe-ac51-435c-8cdd-8de8b3f29f30
+ref table LocalDateTable_e9552a29-75d5-4984-8359-f0d8b47e8da9
+ref table LocalDateTable_905881f3-d628-48b1-8f06-a276e7fd0c68
+ref table LocalDateTable_9845a60f-75ae-464e-a628-9736f248a21a
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "CineScope"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e455e04a-e8cc-4ee9-90cf-8d4201c4b750"
+  }
+}

@@ -1,0 +1,179 @@
+table vw_pbi_daily_trends
+	lineageTag: 673d6d2b-2e78-42ba-a9d1-aa2b9bf182da
+
+	column daily_id
+		dataType: int64
+		lineageTag: 16e0a773-dc02-4e2a-8291-4207979303cd
+		summarizeBy: sum
+		sourceColumn: daily_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column movie_id
+		dataType: int64
+		lineageTag: 9ad04e3e-7894-48ab-af2a-62ec2b321cd3
+		summarizeBy: sum
+		sourceColumn: movie_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 6297dfac-6983-4c7f-94e1-253b4db86fad
+		summarizeBy: none
+		sourceColumn: title
+
+	column industry
+		dataType: string
+		lineageTag: d3aafb66-e509-4a42-a42b-039aa177dba6
+		summarizeBy: none
+		sourceColumn: industry
+
+	column primary_language
+		dataType: string
+		lineageTag: efb04b5d-368f-4b28-95b3-eef6166d722c
+		summarizeBy: none
+		sourceColumn: primary_language
+
+	column source_id
+		dataType: int64
+		lineageTag: 069e06ad-e90b-444d-aa85-77e42c7a349d
+		summarizeBy: sum
+		sourceColumn: source_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_name
+		dataType: string
+		lineageTag: 51e17c10-791c-46f2-8525-182c38e6b95f
+		summarizeBy: none
+		sourceColumn: source_name
+
+	column collection_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 01eccbba-321b-42a1-87ef-751d0154212f
+		summarizeBy: none
+		sourceColumn: collection_date
+
+		variation Variation
+			isDefault
+			relationship: 891248c4-4f5b-4a1b-9419-9a1e11b3f039
+			defaultHierarchy: LocalDateTable_71d18031-5093-4843-9c5c-ebad123b92f1.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day_of_week
+		dataType: string
+		lineageTag: be8d2178-aa13-47d6-9526-850f0fa31921
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 715492da-6315-429e-8ee1-a0884e4ab548
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_number
+		dataType: int64
+		lineageTag: a659df70-9919-402f-ab64-f7b85760a7fd
+		summarizeBy: sum
+		sourceColumn: day_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column language_scope
+		dataType: string
+		lineageTag: cc5ec8b2-461f-4787-b5fa-ae36c864e310
+		summarizeBy: none
+		sourceColumn: language_scope
+
+	column india_net_inr_cr
+		dataType: double
+		lineageTag: fb66438d-dd9a-4ae4-880d-339f9a3ed96b
+		summarizeBy: sum
+		sourceColumn: india_net_inr_cr
+
+	column india_gross_inr_cr
+		dataType: double
+		lineageTag: 35ea8421-4041-4959-af6c-93a284350b11
+		summarizeBy: sum
+		sourceColumn: india_gross_inr_cr
+
+	column show_count
+		dataType: int64
+		lineageTag: ff27a17f-ecdb-4480-8f96-cc7836d4f94b
+		summarizeBy: sum
+		sourceColumn: show_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column overall_occupancy_pct
+		dataType: double
+		lineageTag: 24f19e1a-4a39-4e5e-80b2-7f57fb797cef
+		summarizeBy: sum
+		sourceColumn: overall_occupancy_pct
+
+	column prev_day_india_net_cr
+		dataType: double
+		lineageTag: 0320f235-98c1-46af-bef8-81950c61772f
+		summarizeBy: sum
+		sourceColumn: prev_day_india_net_cr
+
+	column daily_change_pct
+		dataType: double
+		lineageTag: 359e4f81-ca82-4e64-a345-77cf3543d3af
+		summarizeBy: sum
+		sourceColumn: daily_change_pct
+
+	column cumulative_india_net_cr
+		dataType: double
+		lineageTag: 2dc10bc6-9ca3-4651-9372-3919f4f625e5
+		summarizeBy: sum
+		sourceColumn: cumulative_india_net_cr
+
+	column avg_india_net_per_reported_show_lakhs
+		dataType: double
+		lineageTag: c1bb440c-6057-4ed5-bfb1-f087a1159a65
+		summarizeBy: sum
+		sourceColumn: avg_india_net_per_reported_show_lakhs
+
+	column figure_status
+		dataType: string
+		lineageTag: 5246b13b-e08c-417f-b0ab-ae2de297f05b
+		summarizeBy: none
+		sourceColumn: figure_status
+
+	column source_url
+		dataType: string
+		lineageTag: f7b77055-424e-4af7-a6f9-68081b3c037b
+		summarizeBy: none
+		sourceColumn: source_url
+
+	column retrieved_on
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b1558281-16ac-4816-89d5-3704c2982af6
+		summarizeBy: none
+		sourceColumn: retrieved_on
+
+		variation Variation
+			isDefault
+			relationship: 9bb715fb-4275-432b-b48b-bf42bac19495
+			defaultHierarchy: LocalDateTable_c1f389fe-ac51-435c-8cdd-8de8b3f29f30.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition vw_pbi_daily_trends = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost", "cinescope", [ReturnSingleDatabase=true]),
+				    View = Source{[Schema="cinescope", Item="vw_pbi_daily_trends"]}[Data]
+				in
+				    View
+
