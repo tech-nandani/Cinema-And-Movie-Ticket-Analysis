@@ -391,7 +391,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Domestic vs international revenue (₹ Cr)'"
+                  "Value": "'Domestic vs international revenue (₹ Cr) • Unavailable splits stay NULL'"
                 }
               }
             },

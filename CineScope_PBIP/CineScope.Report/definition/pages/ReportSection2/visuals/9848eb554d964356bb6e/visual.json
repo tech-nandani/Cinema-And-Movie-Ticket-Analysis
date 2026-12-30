@@ -36,22 +36,17 @@
           "projections": [
             {
               "field": {
-                "Aggregation": {
+                "Measure": {
                   "Expression": {
-                    "Column": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "vw_pbi_daily_trends"
-                        }
-                      },
-                      "Property": "avg_india_net_per_reported_show_lakhs"
+                    "SourceRef": {
+                      "Entity": "_Measures"
                     }
                   },
-                  "Function": 1
+                  "Property": "Weighted India Net per Show (Lakhs)"
                 }
               },
-              "queryRef": "Avg(vw_pbi_daily_trends.avg_india_net_per_reported_show_lakhs)",
-              "nativeQueryRef": "Net / Show (Lakhs)"
+              "queryRef": "_Measures.Weighted India Net per Show (Lakhs)",
+              "nativeQueryRef": "Weighted Net / Show (Lakhs)"
             }
           ]
         }
@@ -60,18 +55,13 @@
         "sort": [
           {
             "field": {
-              "Aggregation": {
+              "Measure": {
                 "Expression": {
-                  "Column": {
-                    "Expression": {
-                      "SourceRef": {
-                        "Entity": "vw_pbi_daily_trends"
-                      }
-                    },
-                    "Property": "avg_india_net_per_reported_show_lakhs"
+                  "SourceRef": {
+                    "Entity": "_Measures"
                   }
                 },
-                "Function": 1
+                "Property": "Weighted India Net per Show (Lakhs)"
               }
             },
             "direction": "Descending"
@@ -251,7 +241,7 @@
             "titleText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg Net / Show (₹ Lakhs)'"
+                  "Value": "'Macro Proxy: Net / Show (₹ Lakhs)'"
                 }
               }
             }
@@ -373,7 +363,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Avg India Net per Show (₹ Lakhs)'"
+                  "Value": "'Weighted India Net per Reported Show (₹ Lakhs)'"
                 }
               }
             },
@@ -411,7 +401,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Higher value = stronger per-screen demand'"
+                  "Value": "'Film-level macro proxy (SUM Net ÷ SUM Shows) — NOT ATP or theatre profit'"
                 }
               }
             },

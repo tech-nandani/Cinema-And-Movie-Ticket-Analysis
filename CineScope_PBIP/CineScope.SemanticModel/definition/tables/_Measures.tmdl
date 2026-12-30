@@ -52,22 +52,45 @@ table _Measures
 		lineageTag: 46ce6be6-11f5-49b7-ba7d-bc18f4463850
 
 	measure 'Avg WW Gross / Budget (x)' =
-			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), "Same Source")
-			RETURN CALCULATE(AVERAGE(vw_pbi_budget_vs_collection[ww_gross_to_budget_multiple_x]), vw_pbi_budget_vs_collection[source_alignment_flag] = SelAlign)
+			VAR HasBudgetSrc = HASONEVALUE(vw_pbi_budget_vs_collection[budget_source_name])
+			VAR HasCollSrc = HASONEVALUE(vw_pbi_budget_vs_collection[collection_source_name])
+			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), BLANK())
+			VAR SelBudgetSrc = IF(HasBudgetSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[budget_source_name]), IF(SelAlign = "Same Source" && HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), "Sacnilk"))
+			VAR SelCollSrc = IF(HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), IF(SelAlign = "Same Source", SelBudgetSrc, IF(SelAlign = "Cross-Source Comparison" && SelBudgetSrc = "Sacnilk", "Box Office India", "Sacnilk")))
+			RETURN AVERAGEX(
+				VALUES(vw_pbi_budget_vs_collection[movie_id]),
+				CALCULATE(
+					AVERAGE(vw_pbi_budget_vs_collection[ww_gross_to_budget_multiple_x]),
+					vw_pbi_budget_vs_collection[budget_source_name] = SelBudgetSrc,
+					vw_pbi_budget_vs_collection[collection_source_name] = SelCollSrc
+				)
+			)
 		formatString: 0.00
 		lineageTag: 6be58ab1-219a-4cbb-963b-0ddadbf311c7
 
 	measure 'Avg Source Variance %' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			RETURN CALCULATE(AVERAGE(vw_pbi_source_comparison[variance_pct]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP) / 100
+			RETURN CALCULATE(
+				AVERAGE(vw_pbi_source_comparison[variance_pct]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages",
+				vw_pbi_source_comparison[active_source_count] >= 2
+			) / 100
 		formatString: 0.0%
 		lineageTag: e2ddc2cd-5c14-4339-9038-e26c0f23660b
 
 	measure 'Max Variance Spread (Cr)' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			RETURN CALCULATE(MAX(vw_pbi_source_comparison[variance_spread_cr]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP)
+			RETURN CALCULATE(
+				MAX(vw_pbi_source_comparison[variance_spread_cr]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages",
+				vw_pbi_source_comparison[active_source_count] >= 2
+			)
 		formatString: #,##0.00
 		lineageTag: b25be27d-183d-4ef5-8933-8aae9b111fcb
 
@@ -107,20 +130,53 @@ table _Measures
 		lineageTag: 11111111-2222-3333-4444-000000000005
 
 	measure 'Budget Avg (Cr)' =
-			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), "Same Source")
-			RETURN CALCULATE(AVERAGE(vw_pbi_budget_vs_collection[budget_inr_crore]), vw_pbi_budget_vs_collection[source_alignment_flag] = SelAlign)
+			VAR HasBudgetSrc = HASONEVALUE(vw_pbi_budget_vs_collection[budget_source_name])
+			VAR HasCollSrc = HASONEVALUE(vw_pbi_budget_vs_collection[collection_source_name])
+			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), BLANK())
+			VAR SelBudgetSrc = IF(HasBudgetSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[budget_source_name]), IF(SelAlign = "Same Source" && HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), "Sacnilk"))
+			VAR SelCollSrc = IF(HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), IF(SelAlign = "Same Source", SelBudgetSrc, IF(SelAlign = "Cross-Source Comparison" && SelBudgetSrc = "Sacnilk", "Box Office India", "Sacnilk")))
+			RETURN AVERAGEX(
+				VALUES(vw_pbi_budget_vs_collection[movie_id]),
+				CALCULATE(
+					AVERAGE(vw_pbi_budget_vs_collection[budget_inr_crore]),
+					vw_pbi_budget_vs_collection[budget_source_name] = SelBudgetSrc,
+					vw_pbi_budget_vs_collection[collection_source_name] = SelCollSrc
+				)
+			)
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000006
 
 	measure 'Budget WW Gross Avg (Cr)' =
-			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), "Same Source")
-			RETURN CALCULATE(AVERAGE(vw_pbi_budget_vs_collection[lifetime_ww_gross_cr]), vw_pbi_budget_vs_collection[source_alignment_flag] = SelAlign)
+			VAR HasBudgetSrc = HASONEVALUE(vw_pbi_budget_vs_collection[budget_source_name])
+			VAR HasCollSrc = HASONEVALUE(vw_pbi_budget_vs_collection[collection_source_name])
+			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), BLANK())
+			VAR SelBudgetSrc = IF(HasBudgetSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[budget_source_name]), IF(SelAlign = "Same Source" && HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), "Sacnilk"))
+			VAR SelCollSrc = IF(HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), IF(SelAlign = "Same Source", SelBudgetSrc, IF(SelAlign = "Cross-Source Comparison" && SelBudgetSrc = "Sacnilk", "Box Office India", "Sacnilk")))
+			RETURN AVERAGEX(
+				VALUES(vw_pbi_budget_vs_collection[movie_id]),
+				CALCULATE(
+					AVERAGE(vw_pbi_budget_vs_collection[lifetime_ww_gross_cr]),
+					vw_pbi_budget_vs_collection[budget_source_name] = SelBudgetSrc,
+					vw_pbi_budget_vs_collection[collection_source_name] = SelCollSrc
+				)
+			)
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000007
 
 	measure 'Budget India Net Avg (Cr)' =
-			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), "Same Source")
-			RETURN CALCULATE(AVERAGE(vw_pbi_budget_vs_collection[lifetime_india_net_cr]), vw_pbi_budget_vs_collection[source_alignment_flag] = SelAlign)
+			VAR HasBudgetSrc = HASONEVALUE(vw_pbi_budget_vs_collection[budget_source_name])
+			VAR HasCollSrc = HASONEVALUE(vw_pbi_budget_vs_collection[collection_source_name])
+			VAR SelAlign = IF(HASONEVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), SELECTEDVALUE(vw_pbi_budget_vs_collection[source_alignment_flag]), BLANK())
+			VAR SelBudgetSrc = IF(HasBudgetSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[budget_source_name]), IF(SelAlign = "Same Source" && HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), "Sacnilk"))
+			VAR SelCollSrc = IF(HasCollSrc, SELECTEDVALUE(vw_pbi_budget_vs_collection[collection_source_name]), IF(SelAlign = "Same Source", SelBudgetSrc, IF(SelAlign = "Cross-Source Comparison" && SelBudgetSrc = "Sacnilk", "Box Office India", "Sacnilk")))
+			RETURN AVERAGEX(
+				VALUES(vw_pbi_budget_vs_collection[movie_id]),
+				CALCULATE(
+					AVERAGE(vw_pbi_budget_vs_collection[lifetime_india_net_cr]),
+					vw_pbi_budget_vs_collection[budget_source_name] = SelBudgetSrc,
+					vw_pbi_budget_vs_collection[collection_source_name] = SelCollSrc
+				)
+			)
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000008
 
@@ -148,21 +204,36 @@ table _Measures
 	measure 'Src Sacnilk (Cr)' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			RETURN CALCULATE(AVERAGE(vw_pbi_source_comparison[sacnilk_cr]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP)
+			RETURN CALCULATE(
+				AVERAGE(vw_pbi_source_comparison[sacnilk_cr]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages"
+			)
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000012
 
 	measure 'Src BOI (Cr)' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			RETURN CALCULATE(AVERAGE(vw_pbi_source_comparison[boi_cr]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP)
+			RETURN CALCULATE(
+				AVERAGE(vw_pbi_source_comparison[boi_cr]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages"
+			)
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000013
 
 	measure 'Src BH (Cr)' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			RETURN CALCULATE(AVERAGE(vw_pbi_source_comparison[bollywood_hungama_cr]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP)
+			RETURN CALCULATE(
+				AVERAGE(vw_pbi_source_comparison[bollywood_hungama_cr]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages"
+			)
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000014
 
@@ -190,8 +261,26 @@ table _Measures
 	measure 'Top 5 Variance Spread (Cr)' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			VAR Val = CALCULATE(MAX(vw_pbi_source_comparison[variance_spread_cr]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP)
-			VAR Rk = RANKX(ALLSELECTED(vw_pbi_source_comparison[title]), CALCULATE(MAX(vw_pbi_source_comparison[variance_spread_cr]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP), , DESC, DENSE)
+			VAR Val = CALCULATE(
+				MAX(vw_pbi_source_comparison[variance_spread_cr]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages",
+				vw_pbi_source_comparison[active_source_count] >= 2
+			)
+			VAR Rk = RANKX(
+				ALLSELECTED(vw_pbi_source_comparison[title]),
+				CALCULATE(
+					MAX(vw_pbi_source_comparison[variance_spread_cr]),
+					vw_pbi_source_comparison[metric_type] = SelM,
+					vw_pbi_source_comparison[reporting_period] = SelP,
+					vw_pbi_source_comparison[language_scope] = "All Languages",
+					vw_pbi_source_comparison[active_source_count] >= 2
+				),
+				,
+				DESC,
+				DENSE
+			)
 			RETURN IF(NOT ISBLANK(Val) && Val > 0 && Rk <= 5, Val, BLANK())
 		formatString: #,##0.00
 		lineageTag: 11111111-2222-3333-4444-000000000018
@@ -199,11 +288,37 @@ table _Measures
 	measure 'Top 5 Variance (%)' =
 			VAR SelM = IF(HASONEVALUE(vw_pbi_source_comparison[metric_type]), SELECTEDVALUE(vw_pbi_source_comparison[metric_type]), "Worldwide Gross")
 			VAR SelP = IF(HASONEVALUE(vw_pbi_source_comparison[reporting_period]), SELECTEDVALUE(vw_pbi_source_comparison[reporting_period]), "Lifetime / Cumulative")
-			VAR Val = CALCULATE(MAX(vw_pbi_source_comparison[variance_pct]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP)
-			VAR Rk = RANKX(ALLSELECTED(vw_pbi_source_comparison[title]), CALCULATE(MAX(vw_pbi_source_comparison[variance_pct]), vw_pbi_source_comparison[metric_type] = SelM, vw_pbi_source_comparison[reporting_period] = SelP), , DESC, DENSE)
-			RETURN IF(NOT ISBLANK(Val) && Val > 0 && Rk <= 5, Val, BLANK())
-		formatString: 0.00
+			VAR Val = CALCULATE(
+				MAX(vw_pbi_source_comparison[variance_pct]),
+				vw_pbi_source_comparison[metric_type] = SelM,
+				vw_pbi_source_comparison[reporting_period] = SelP,
+				vw_pbi_source_comparison[language_scope] = "All Languages",
+				vw_pbi_source_comparison[active_source_count] >= 2
+			)
+			VAR Rk = RANKX(
+				ALLSELECTED(vw_pbi_source_comparison[title]),
+				CALCULATE(
+					MAX(vw_pbi_source_comparison[variance_pct]),
+					vw_pbi_source_comparison[metric_type] = SelM,
+					vw_pbi_source_comparison[reporting_period] = SelP,
+					vw_pbi_source_comparison[language_scope] = "All Languages",
+					vw_pbi_source_comparison[active_source_count] >= 2
+				),
+				,
+				DESC,
+				DENSE
+			)
+			RETURN IF(NOT ISBLANK(Val) && Val > 0 && Rk <= 5, Val / 100, BLANK())
+		formatString: 0.0%
 		lineageTag: 11111111-2222-3333-4444-000000000019
+
+	measure 'Weighted India Net per Show (Lakhs)' =
+			DIVIDE(
+				SUM(vw_pbi_daily_trends[india_net_inr_cr]) * 100,
+				SUM(vw_pbi_daily_trends[show_count])
+			)
+		formatString: #,##0.00
+		lineageTag: 11111111-2222-3333-4444-000000000020
 
 	column Placeholder
 		dataType: string

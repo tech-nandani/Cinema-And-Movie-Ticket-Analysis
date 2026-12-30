@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Domestic vs overseas split, language share, seasonality & Top 5 genre treemap",
+                    "value": "Regional splits may not sum to WW Gross (unavailable splits stay NULL, never estimated)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9.5pt",

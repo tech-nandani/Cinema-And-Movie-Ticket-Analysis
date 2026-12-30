@@ -143,6 +143,13 @@ table vw_pbi_budget_vs_collection
 		summarizeBy: none
 		sourceColumn: reported_verdict
 
+	column reported_verdict_label = IF(ISBLANK(vw_pbi_budget_vs_collection[reported_verdict]) || TRIM(vw_pbi_budget_vs_collection[reported_verdict]) = "", "Unclassified", vw_pbi_budget_vs_collection[reported_verdict])
+		dataType: string
+		lineageTag: 7f8a9b0c-1d2e-4f3a-9b4c-5d6e7f8a9b0c
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition vw_pbi_budget_vs_collection = m
 		mode: import
 		source =

@@ -6,7 +6,7 @@
     "y": 8,
     "z": 0,
     "height": 66,
-    "width": 730,
+    "width": 490,
     "tabOrder": 0
   },
   "visual": {
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Default: Same Source • Comparison indicator ONLY (NOT net profit or actual ROI)",
+                    "value": "Default: Sacnilk Budget & Collection • Indicator ONLY (NOT net profit or actual ROI)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9.5pt",

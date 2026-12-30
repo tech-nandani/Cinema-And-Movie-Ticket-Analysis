@@ -10,7 +10,7 @@
     "tabOrder": 4100
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,10 +23,10 @@
                       "Entity": "vw_pbi_budget_vs_collection"
                     }
                   },
-                  "Property": "reported_verdict"
+                  "Property": "reported_verdict_label"
                 }
               },
-              "queryRef": "vw_pbi_budget_vs_collection.reported_verdict",
+              "queryRef": "vw_pbi_budget_vs_collection.reported_verdict_label",
               "nativeQueryRef": "Verdict",
               "active": true
             }
@@ -168,6 +168,13 @@
                       "Value": "'#2A4A7C'"
                     }
                   }
+                }
+              }
+            },
+            "maxMarginFactor": {
+              "expr": {
+                "Literal": {
+                  "Value": "45D"
                 }
               }
             },

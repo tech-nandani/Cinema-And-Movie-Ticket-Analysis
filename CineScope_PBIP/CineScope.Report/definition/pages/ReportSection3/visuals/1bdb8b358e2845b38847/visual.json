@@ -49,6 +49,38 @@
               "nativeQueryRef": "WW Gross (Cr)"
             }
           ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Movies"
+                }
+              },
+              "queryRef": "_Measures.Total Movies",
+              "nativeQueryRef": "Movies"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total India Net (Cr)"
+                }
+              },
+              "queryRef": "_Measures.Total India Net (Cr)",
+              "nativeQueryRef": "India Net (Cr)"
+            }
+          ]
         }
       }
     },
@@ -56,6 +88,27 @@
       "legend": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'BottomCenter'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.5D"
+                }
+              }
+            },
             "labelColor": {
               "solid": {
                 "color": {
@@ -84,6 +137,44 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.5D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8.5D"
                 }
               }
             },
@@ -254,7 +345,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Tile size shows revenue concentration by genre'"
+                  "Value": "'Tile size = WW Gross (₹ Cr) • Hover tiles for full genre, India Net & movie count'"
                 }
               }
             },

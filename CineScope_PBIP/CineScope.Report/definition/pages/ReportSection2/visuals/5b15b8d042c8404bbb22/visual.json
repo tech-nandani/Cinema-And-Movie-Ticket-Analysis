@@ -110,6 +110,20 @@
                 }
               }
             },
+            "labelDensity": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            },
             "color": {
               "solid": {
                 "color": {
